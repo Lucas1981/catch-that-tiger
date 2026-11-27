@@ -16,9 +16,11 @@ export const CONFIG = {
   /** Camera movement speed in pixels per frame (for testing scroll). */
   cameraSpeed: 8,
   /** Player movement speed in pixels per frame. */
-  playerSpeed: 8,
-  /** Prey speeds: fast (orange), slow (green). */
-  preySpeed: { fast: 7, slow: 5 },
-  /** Enemy speeds: fast, slow. */
-  enemySpeed: { fast: 6, slow: 4 },
+  playerSpeed: 13,
+  /** Prey speeds: fast (red), slow (blue). */
+  preySpeed: { fast: 11, slow: 9 },
+  /** Enemy speeds: fast (gold), slow (silver). */
+  enemySpeed: { fast: 11, slow: 9 },
+  /** Game frames to hold each animation sprite before advancing. */
+  animationFramesPerStep: 8,
 } as const;

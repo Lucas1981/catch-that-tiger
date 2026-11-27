@@ -3,7 +3,10 @@
  */
 export enum GameState {
   TITLE = 'TITLE',
+  INITIATION = 'INITIATION',
   RUNNING = 'RUNNING',
   LOST = 'LOST',
   WON = 'WON',
 }
+
+export type GameStateSetter = (state: GameState) => void;

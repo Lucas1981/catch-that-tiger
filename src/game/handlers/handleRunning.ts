@@ -3,14 +3,16 @@ import type { Agent } from "../../agents/Agent";
 import type { Renderer } from "../../graphics/Renderer";
 import type { ScrollEngine } from "../../scroll/ScrollEngine";
 import type { InputManager } from "../../input/InputManager";
-import type { GameState } from "../GameState";
-
-export type GameStateSetter = (state: GameState) => void;
+import { GameState } from "../GameState";
+import type { GameStateSetter } from "../GameState";
+import { resolveAgentAgentCollisions } from "../../collision/AgentCollision";
+import { syncAgentSprite } from "../../animation/syncAgentSprite";
 
 export interface RunningContext {
   scrollEngine?: ScrollEngine;
   inputManager?: InputManager;
   agents?: Agent[];
+  updateGameStats?: (agents: Agent[]) => void;
 }
 
 /**
@@ -19,24 +21,38 @@ export interface RunningContext {
  */
 export function handleRunning(
   _renderer: Renderer,
-  _setGameState: GameStateSetter,
+  setGameState: GameStateSetter,
   context?: RunningContext,
 ): void {
-  const { scrollEngine, agents = [] } = context ?? {};
+  const { scrollEngine, agents = [], updateGameStats } = context ?? {};
 
   for (const agent of agents) {
     agent.update();
   }
+
+  resolveAgentAgentCollisions(agents);
+
+  if (updateGameStats) updateGameStats(agents);
 
   const player = agents.find((a) => a.type === AgentType.PLAYER);
   if (player && scrollEngine) {
     scrollEngine.follow(player.x, player.y);
   }
 
+  if (player && !player.isAlive()) {
+    setGameState(GameState.LOST);
+    return;
+  }
+
+  const alivePreyCount = agents.filter(
+    (a) => a.type === AgentType.PREY && a.isAlive()
+  ).length;
+  if (alivePreyCount === 0) {
+    setGameState(GameState.WON);
+    return;
+  }
+
   for (const agent of agents) {
-    if (agent.view) {
-      agent.view.x = agent.x;
-      agent.view.y = agent.y;
-    }
+    syncAgentSprite(agent);
   }
 }

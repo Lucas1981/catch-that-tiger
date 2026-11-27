@@ -1,7 +1,11 @@
-import { Rectangle, Sprite, Texture } from "pixi.js";
+import { Sprite, Texture } from "pixi.js";
 import type { Container } from "pixi.js";
 import { CONFIG } from "../config";
+import { Animator } from "../animation/Animator";
+import type { SpritesheetFlyweight } from "../animation/SpritesheetFlyweight";
+import { getAgentSpriteSet } from "../animation/agentSprites";
 import { Agent } from "./Agent";
+import type { AgentLocomotion } from "./Agent";
 import { AgentType, AgentState } from "./types";
 import { createUpdatePlayerBehaviour } from "./updatePlayer";
 import { createUpdatePreyBehaviour } from "./updatePrey";
@@ -61,15 +65,22 @@ function getValidSpawnPositions(
   return shuffle(valid);
 }
 
-/** Spritesheet frames (128x128 each). */
-const FRAMES = {
-  player: { x: 256, y: 0 },
-  preyOrange: { x: 0, y: 128 },
-  preyGreen: { x: 128, y: 128 },
-  enemyFast: { x: 256, y: 128 },
-  enemySlow: { x: 384, y: 0 },
-  item: { x: 384, y: 128 },
-} as const;
+function attachAnimatedSprite(
+  agent: Agent,
+  world: Container,
+  sheet: SpritesheetFlyweight,
+  locomotion: AgentLocomotion,
+): void {
+  const animator = new Animator(sheet);
+  animator.play(locomotion.idle ?? locomotion.moving);
+  const sprite = new Sprite(animator.currentTexture());
+  sprite.x = agent.x;
+  sprite.y = agent.y;
+  world.addChild(sprite);
+  agent.animator = animator;
+  agent.locomotion = locomotion;
+  agent.view = sprite;
+}
 
 export type PreyVariant = "fast" | "slow";
 export type EnemyVariant = "fast" | "slow";
@@ -87,18 +98,7 @@ export function createPlayer(
   inputManager: InputManager,
   grid: Grid,
 ): Agent {
-  const tileSize = CONFIG.tileSize;
-  const playerTexture = new Texture({
-    source: spritesheetTexture.source,
-    frame: new Rectangle(FRAMES.player.x, FRAMES.player.y, tileSize, tileSize),
-  });
-
-  const sprite = new Sprite(playerTexture);
-  sprite.x = x;
-  sprite.y = y;
-
-  world.addChild(sprite);
-
+  const sprites = getAgentSpriteSet(spritesheetTexture);
   const agent = new Agent({
     type: AgentType.PLAYER,
     x,
@@ -111,12 +111,16 @@ export function createPlayer(
     behaviours: [createUpdatePlayerBehaviour(inputManager, grid)],
   });
 
-  agent.view = sprite;
+  attachAnimatedSprite(agent, world, sprites.sheet, {
+    idle: sprites.playerStand,
+    moving: sprites.playerWalk,
+  });
   return agent;
 }
 
 /**
- * Create a prey agent. Fast = orange, slow = green. Uses createUpdatePreyBehaviour.
+ * Create a prey agent. Fast = red, slow = blue. Uses createUpdatePreyBehaviour.
+ * Alternates its two spritesheet frames for the whole time it is alive.
  */
 export function createPrey(
   x: number,
@@ -127,17 +131,9 @@ export function createPrey(
   grid: Grid,
   getPlayer: () => Agent | undefined,
 ): Agent {
-  const frame = variant === "fast" ? FRAMES.preyOrange : FRAMES.preyGreen;
+  const sprites = getAgentSpriteSet(spritesheetTexture);
   const speed = CONFIG.preySpeed[variant];
-  const texture = new Texture({
-    source: spritesheetTexture.source,
-    frame: new Rectangle(frame.x, frame.y, TILE_SIZE, TILE_SIZE),
-  });
-
-  const sprite = new Sprite(texture);
-  sprite.x = x;
-  sprite.y = y;
-  world.addChild(sprite);
+  const loop = variant === "fast" ? sprites.preyFast : sprites.preySlow;
 
   const agent = new Agent({
     type: AgentType.PREY,
@@ -151,7 +147,7 @@ export function createPrey(
     behaviours: [createUpdatePreyBehaviour(getPlayer, grid, PREY_RANGE_TILES)],
   });
 
-  agent.view = sprite;
+  attachAnimatedSprite(agent, world, sprites.sheet, { moving: loop });
   return agent;
 }
 
@@ -218,7 +214,8 @@ export function generatePrey(
 }
 
 /**
- * Create an enemy agent. Fast and slow variants. Chases the player across the full scene.
+ * Create an enemy agent. Fast = gold, slow = silver. Chases the player across the full scene.
+ * Alternates its two spritesheet frames for the whole time it is alive.
  */
 export function createEnemy(
   x: number,
@@ -229,17 +226,9 @@ export function createEnemy(
   grid: Grid,
   getPlayer: () => Agent | undefined,
 ): Agent {
-  const frame = variant === "fast" ? FRAMES.enemyFast : FRAMES.enemySlow;
+  const sprites = getAgentSpriteSet(spritesheetTexture);
   const speed = CONFIG.enemySpeed[variant];
-  const texture = new Texture({
-    source: spritesheetTexture.source,
-    frame: new Rectangle(frame.x, frame.y, TILE_SIZE, TILE_SIZE),
-  });
-
-  const sprite = new Sprite(texture);
-  sprite.x = x;
-  sprite.y = y;
-  world.addChild(sprite);
+  const loop = variant === "fast" ? sprites.enemyFast : sprites.enemySlow;
 
   const agent = new Agent({
     type: AgentType.ENEMY,
@@ -253,7 +242,7 @@ export function createEnemy(
     behaviours: [createUpdateEnemyBehaviour(getPlayer, grid)],
   });
 
-  agent.view = sprite;
+  attachAnimatedSprite(agent, world, sprites.sheet, { moving: loop });
   return agent;
 }
 
@@ -266,10 +255,7 @@ export function createItem(
   world: Container,
   spritesheetTexture: Texture,
 ): Agent {
-  const texture = new Texture({
-    source: spritesheetTexture.source,
-    frame: new Rectangle(FRAMES.item.x, FRAMES.item.y, TILE_SIZE, TILE_SIZE),
-  });
+  const texture = getAgentSpriteSet(spritesheetTexture).item;
 
   const sprite = new Sprite(texture);
   sprite.x = x;

@@ -1,7 +1,9 @@
+/// <reference types="vite/client" />
 import { Assets } from 'pixi.js';
 import type { GridMapData } from '../grid/types';
 
-const ASSETS_BASE = '/assets';
+/** Base path for assets - uses Vite's base so it works when deployed to subpaths. */
+const ASSETS_BASE = `${import.meta.env.BASE_URL}assets`;
 
 /** Load the spritesheet texture. */
 export async function loadSpritesheet() {

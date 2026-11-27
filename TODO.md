@@ -16,7 +16,7 @@
 
 ## Phase 3: Agents
 
-- [ ] **3.1** Animation engine — FrameRecord, SpritesheetFlyweight, AnimationDefinition, Animator
+- [x] **3.1** Animation engine — FrameRecord, SpritesheetFlyweight, AnimationDefinition, Animator (2026-11-27)
 - [x] **3.2** Agents — Agent class, AgentType enum, behaviours, AgentFactory
 - [x] **3.3** Input — InputManager, updatePlayer, camera follow, agents array
 

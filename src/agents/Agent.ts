@@ -1,6 +1,14 @@
 import type { Sprite } from 'pixi.js';
+import type { AnimationDefinition } from '../animation/AnimationDefinition';
+import type { Animator } from '../animation/Animator';
 import { AgentType, AgentState, type AgentBehaviour } from './types';
 import type { Hitbox } from '../collision/types';
+
+/** Clips selected from movement. Without `idle`, `moving` plays the whole time. */
+export interface AgentLocomotion {
+  idle?: AnimationDefinition;
+  moving: AnimationDefinition;
+}
 
 export interface AgentOptions {
   type: AgentType;
@@ -31,6 +39,18 @@ export class Agent {
 
   /** Display object (e.g. Sprite) for rendering. */
   view?: Sprite;
+
+  /** Steps the current animation and supplies its texture. */
+  animator?: Animator;
+
+  /** Stand/walk or a single always-on loop. */
+  locomotion?: AgentLocomotion;
+
+  /**
+   * Horizontal facing. 1 uses the spritesheet art (facing right).
+   * -1 mirrors it. Stays put while directionX is 0.
+   */
+  facingX: 1 | -1 = 1;
 
   /** Hitbox offset and size for collision (default: 0,0,128,128). */
   hitbox: Hitbox = { x: 0, y: 0, width: 128, height: 128 };

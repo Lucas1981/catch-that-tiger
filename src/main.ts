@@ -1,4 +1,4 @@
-import { CONFIG } from './config';
+import { Container } from 'pixi.js';
 import { Renderer, LAYERS } from './graphics/Renderer';
 import { runGameLoop } from './game/GameLoop';
 import { GameState } from './game/GameState';
@@ -7,7 +7,7 @@ import { Grid } from './grid/Grid';
 import { createGridView } from './grid/GridView';
 import { ScrollEngine } from './scroll/ScrollEngine';
 import { InputManager } from './input/InputManager';
-import { createPlayer, generatePrey, generateEnemies, createItems } from './agents/AgentFactory';
+import { createGameStatsUI } from './ui/GameStatsUI';
 
 async function init(): Promise<void> {
   const renderer = new Renderer();
@@ -28,55 +28,26 @@ async function init(): Promise<void> {
 
   renderer.getLayer(LAYERS.BACKGROUND).addChild(scrollEngine.world);
 
-  const worldSizePx = grid.width * CONFIG.tileSize;
-  const centerX = worldSizePx / 2;
-  const centerY = worldSizePx / 2;
-
   const inputManager = new InputManager();
 
-  const player = createPlayer(
-    centerX,
-    centerY,
-    scrollEngine.world,
-    spritesheetTexture,
-    inputManager,
-    grid
-  );
+  const gameStatsUI = createGameStatsUI();
+  renderer.getLayer(LAYERS.UI).addChild(gameStatsUI.container);
 
-  const getPlayer = () => player;
-
-  const prey = generatePrey(
-    6,
-    6,
-    scrollEngine.world,
-    spritesheetTexture,
-    grid,
-    getPlayer,
-    [player]
-  );
-
-  const enemies = generateEnemies(
-    1,
-    1,
-    scrollEngine.world,
-    spritesheetTexture,
-    grid,
-    getPlayer,
-    [player, ...prey]
-  );
-
-  const items = createItems(scrollEngine.world, spritesheetTexture);
-
-  const agents = [player, ...prey, ...enemies, ...items];
-
-  scrollEngine.follow(player.x, player.y);
+  const overlay = new Container();
+  renderer.getLayer(LAYERS.UI).addChild(overlay);
 
   runGameLoop({
     renderer,
-    initialState: GameState.RUNNING,
+    initialState: GameState.TITLE,
     scrollEngine,
     inputManager,
-    agents,
+    agents: [],
+    updateGameStats: gameStatsUI.update,
+    overlay,
+    initiationParams: {
+      grid,
+      spritesheetTexture,
+    },
   });
 }
 
