@@ -17,26 +17,40 @@ export interface Camera {
 export class ScrollEngine {
   readonly world: Container;
   private _camera: Camera;
-  private readonly maxX: number;
-  private readonly maxY: number;
+  private viewWidth: number;
+  private viewHeight: number;
+  private maxX = 0;
+  private maxY = 0;
+  private readonly worldWidth: number;
+  private readonly worldHeight: number;
 
   constructor(
     gridWidthTiles: number,
-    gridHeightTiles: number
+    gridHeightTiles: number,
+    viewWidth: number,
+    viewHeight: number,
   ) {
     this.world = new Container();
     this.world.label = 'scrollWorld';
 
     const tileSize = CONFIG.tileSize;
-    const viewWidth = CONFIG.viewportTiles.width * tileSize;
-    const viewHeight = CONFIG.viewportTiles.height * tileSize;
-    const worldWidth = gridWidthTiles * tileSize;
-    const worldHeight = gridHeightTiles * tileSize;
+    this.worldWidth = gridWidthTiles * tileSize;
+    this.worldHeight = gridHeightTiles * tileSize;
 
-    this.maxX = Math.max(0, worldWidth - viewWidth);
-    this.maxY = Math.max(0, worldHeight - viewHeight);
-
+    this.viewWidth = viewWidth;
+    this.viewHeight = viewHeight;
     this._camera = { x: 0, y: 0 };
+    this.setViewSize(viewWidth, viewHeight);
+  }
+
+  /** Match the camera window to the browser viewport. */
+  setViewSize(width: number, height: number): void {
+    this.viewWidth = width;
+    this.viewHeight = height;
+    this.maxX = Math.max(0, this.worldWidth - width);
+    this.maxY = Math.max(0, this.worldHeight - height);
+    this._camera.x = Math.max(0, Math.min(this.maxX, this._camera.x));
+    this._camera.y = Math.max(0, Math.min(this.maxY, this._camera.y));
     this.applyCamera();
   }
 
@@ -58,10 +72,8 @@ export class ScrollEngine {
    * When near an edge, camera stops moving so the target can approach the edge.
    */
   follow(targetX: number, targetY: number): void {
-    const viewWidth = CONFIG.viewportTiles.width * CONFIG.tileSize;
-    const viewHeight = CONFIG.viewportTiles.height * CONFIG.tileSize;
-    const halfWidth = viewWidth / 2;
-    const halfHeight = viewHeight / 2;
+    const halfWidth = this.viewWidth / 2;
+    const halfHeight = this.viewHeight / 2;
 
     const idealX = targetX - halfWidth;
     const idealY = targetY - halfHeight;
@@ -72,7 +84,8 @@ export class ScrollEngine {
   }
 
   private applyCamera(): void {
-    this.world.x = -this._camera.x;
-    this.world.y = -this._camera.y;
+    // Whole pixels, so a tile edge never lands between screen pixels.
+    this.world.x = -Math.round(this._camera.x);
+    this.world.y = -Math.round(this._camera.y);
   }
 }

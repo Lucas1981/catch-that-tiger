@@ -2,7 +2,6 @@ import { Container, Text } from 'pixi.js';
 import type { Renderer } from '../../graphics/Renderer';
 import { GameState } from '../GameState';
 import type { GameStateSetter } from '../GameState';
-import { CONFIG } from '../../config';
 import { waitForFreshKeyPress } from './waitForFreshKeyPress';
 
 /**
@@ -11,28 +10,29 @@ import { waitForFreshKeyPress } from './waitForFreshKeyPress';
  * then transitions to TITLE.
  */
 export function handleLost(
-  _renderer: Renderer,
+  renderer: Renderer,
   setGameState: GameStateSetter,
   overlay: Container
 ): void {
-  if (overlay.children.length > 0) return;
+  if (overlay.children.length === 0) {
+    const text = new Text({
+      text: 'You got caught! Press any key to try again.',
+      style: {
+        fontFamily: 'Arial',
+        fontSize: 32,
+        fill: 0xffffff,
+        align: 'center',
+      },
+    });
+    text.anchor.set(0.5);
+    overlay.addChild(text);
 
-  const text = new Text({
-    text: 'You got caught! Press any key to try again.',
-    style: {
-      fontFamily: 'Arial',
-      fontSize: 32,
-      fill: 0xffffff,
-      align: 'center',
-    },
-  });
-  text.anchor.set(0.5);
-  text.x = CONFIG.canvas.width / 2;
-  text.y = CONFIG.canvas.height / 2;
-  overlay.addChild(text);
+    waitForFreshKeyPress(() => {
+      overlay.removeChildren();
+      setGameState(GameState.TITLE);
+    });
+  }
 
-  waitForFreshKeyPress(() => {
-    overlay.removeChildren();
-    setGameState(GameState.TITLE);
-  });
+  const text = overlay.children[0] as Text;
+  text.position.set(renderer.width / 2, renderer.height / 2);
 }

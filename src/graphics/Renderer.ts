@@ -26,18 +26,35 @@ export class Renderer {
 
   /**
    * Initialize the renderer. Call once before use.
-   * Uses fixed dimensions from config unless resizeTo is provided.
+   * The canvas tracks the browser viewport.
    */
-  async init(options?: { resizeTo?: Window | HTMLElement }): Promise<void> {
+  async init(): Promise<void> {
     await this.app.init({
-      width: CONFIG.canvas.width,
-      height: CONFIG.canvas.height,
+      resizeTo: window,
       backgroundColor: CONFIG.backgroundColor,
-      resizeTo: options?.resizeTo,
-      antialias: true,
+      antialias: false,
+      autoDensity: true,
+      resolution: window.devicePixelRatio || 1,
     });
 
     this.setupLayers();
+  }
+
+  /** Viewport width in CSS pixels. */
+  get width(): number {
+    return this.app.screen.width;
+  }
+
+  /** Viewport height in CSS pixels. */
+  get height(): number {
+    return this.app.screen.height;
+  }
+
+  /** Fired after the canvas has been resized to the window. */
+  onResize(listener: (width: number, height: number) => void): void {
+    this.app.renderer.on('resize', () => {
+      listener(this.width, this.height);
+    });
   }
 
   private setupLayers(): void {

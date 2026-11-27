@@ -5,9 +5,16 @@ import type { GridMapData } from '../grid/types';
 /** Base path for assets - uses Vite's base so it works when deployed to subpaths. */
 const ASSETS_BASE = `${import.meta.env.BASE_URL}assets`;
 
-/** Load the spritesheet texture. */
+/**
+ * Load the spritesheet texture.
+ * Nearest sampling keeps tile edges from blending with the neighboring cell.
+ * Linear filtering was mixing the flat green floor with the transparent pixel
+ * under it, which drew a dark line on every tile boundary.
+ */
 export async function loadSpritesheet() {
-  return Assets.load(`${ASSETS_BASE}/spritesheet.png`);
+  const texture = await Assets.load(`${ASSETS_BASE}/spritesheet.png`);
+  texture.source.scaleMode = 'nearest';
+  return texture;
 }
 
 /** Load the gridmap JSON asset. */

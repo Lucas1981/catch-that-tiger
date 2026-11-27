@@ -21,7 +21,13 @@ async function init(): Promise<void> {
   ]);
 
   const grid = new Grid(gridMapData);
-  const scrollEngine = new ScrollEngine(grid.width, grid.height);
+  const scrollEngine = new ScrollEngine(
+    grid.width,
+    grid.height,
+    renderer.width,
+    renderer.height,
+  );
+  renderer.onResize((width, height) => scrollEngine.setViewSize(width, height));
 
   const gridView = createGridView(grid, spritesheetTexture);
   scrollEngine.world.addChild(gridView);
