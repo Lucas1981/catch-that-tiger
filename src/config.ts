@@ -16,4 +16,6 @@ export const CONFIG = {
   enemySpeed: { fast: 11, slow: 9 },
   /** Game frames to hold each animation sprite before advancing. */
   animationFramesPerStep: 8,
+  /** Draw each living agent's hitbox as a red rectangle over its sprite. */
+  debugShowHitboxes: false,
 } as const;

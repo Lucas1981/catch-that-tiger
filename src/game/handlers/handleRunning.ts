@@ -7,6 +7,7 @@ import { GameState } from "../GameState";
 import type { GameStateSetter } from "../GameState";
 import { resolveAgentAgentCollisions } from "../../collision/AgentCollision";
 import { syncAgentSprite } from "../../animation/syncAgentSprite";
+import { syncDebugHitboxes } from "../../debug/syncDebugHitboxes";
 
 export interface RunningContext {
   scrollEngine?: ScrollEngine;
@@ -54,5 +55,9 @@ export function handleRunning(
 
   for (const agent of agents) {
     syncAgentSprite(agent);
+  }
+
+  if (scrollEngine) {
+    syncDebugHitboxes(scrollEngine.world, agents);
   }
 }

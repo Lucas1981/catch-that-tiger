@@ -107,7 +107,7 @@ export function createPlayer(
     speed: CONFIG.playerSpeed,
     directionX: 0,
     directionY: 0,
-    hitbox: { x: 32, y: 32, width: 63, height: 63 },
+    hitbox: { x: 32, y: 48, width: 63, height: 63 },
     behaviours: [createUpdatePlayerBehaviour(inputManager, grid)],
   });
 
@@ -280,10 +280,14 @@ export function createItem(
 
 /** Static item spawn positions [gx, gy] (8 items). */
 const ITEM_POSITIONS: [number, number][] = [
-  [10, 1], [13, 1],
-  [5, 5], [18, 5],
-  [5, 18], [18, 18],
-  [10, 22], [13, 22],
+  [10, 1],
+  [13, 1],
+  [5, 5],
+  [18, 5],
+  [5, 18],
+  [18, 18],
+  [10, 22],
+  [13, 22],
 ];
 
 /**
