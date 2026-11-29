@@ -16,8 +16,7 @@ function hitboxOverlaps(a: Agent, b: Agent): boolean {
 }
 
 /**
- * Resolve agent-agent collisions: player+prey → kill prey, player+item → kill item,
- * enemy+player → kill player.
+ * Resolve agent-agent collisions: player+prey → kill prey, enemy+player → kill player.
  */
 export function resolveAgentAgentCollisions(agents: Agent[]): void {
   for (let i = 0; i < agents.length; i++) {
@@ -32,10 +31,6 @@ export function resolveAgentAgentCollisions(agents: Agent[]): void {
       if (a.type === AgentType.PLAYER && b.type === AgentType.PREY) {
         b.kill();
       } else if (a.type === AgentType.PREY && b.type === AgentType.PLAYER) {
-        a.kill();
-      } else if (a.type === AgentType.PLAYER && b.type === AgentType.ITEM) {
-        b.kill();
-      } else if (a.type === AgentType.ITEM && b.type === AgentType.PLAYER) {
         a.kill();
       } else if (a.type === AgentType.ENEMY && b.type === AgentType.PLAYER) {
         b.kill();

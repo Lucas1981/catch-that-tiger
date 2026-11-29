@@ -8,7 +8,6 @@ import {
   createPlayer,
   generatePrey,
   generateEnemies,
-  createItems,
 } from '../agents/AgentFactory';
 
 export interface InitContext {
@@ -18,7 +17,7 @@ export interface InitContext {
 
 /**
  * Initiate or reset the playing field. Clears old agents from the world,
- * creates new player, prey, enemies, and items. Call on first load and when
+ * creates new player, prey, and enemies. Call on first load and when
  * returning from LOST or WON.
  */
 export function initiateNewGame(
@@ -66,9 +65,7 @@ export function initiateNewGame(
     [player, ...prey]
   );
 
-  const items = createItems(scrollEngine.world, spritesheetTexture);
-
-  const agents = [player, ...prey, ...enemies, ...items];
+  const agents = [player, ...prey, ...enemies];
 
   scrollEngine.follow(player.x, player.y);
 

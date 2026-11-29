@@ -11,12 +11,12 @@ export interface GameStatsUI {
 }
 
 /**
- * Create a game stats UI showing mice to catch and snacks eaten.
+ * Create a game stats UI showing mice left to catch.
  * Position: top-left of screen.
  */
 export function createGameStatsUI(): GameStatsUI {
   const text = new Text({
-    text: 'Mice to catch: 0 | Snacks eaten: 0',
+    text: 'Mice to catch: 0',
     style: {
       fontFamily: 'Arial',
       fontSize: FONT_SIZE,
@@ -33,10 +33,7 @@ export function createGameStatsUI(): GameStatsUI {
     const miceToCatch = agents.filter(
       (a) => a.type === AgentType.PREY && a.isAlive()
     ).length;
-    const snacksEaten = agents.filter(
-      (a) => a.type === AgentType.ITEM && !a.isAlive()
-    ).length;
-    text.text = `Mice to catch: ${miceToCatch} | Snacks eaten: ${snacksEaten}`;
+    text.text = `Mice to catch: ${miceToCatch}`;
   }
 
   return { container, update };

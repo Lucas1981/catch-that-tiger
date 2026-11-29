@@ -27,7 +27,6 @@ const CELLS = {
   enemyGoldB: frame(0, 384),
   enemySilverA: frame(384, 0),
   enemySilverB: frame(384, 256),
-  item: frame(384, 128),
 } as const;
 
 export interface AgentSpriteSet {
@@ -38,7 +37,6 @@ export interface AgentSpriteSet {
   preySlow: AnimationDefinition;
   enemyFast: AnimationDefinition;
   enemySlow: AnimationDefinition;
-  item: Texture;
 }
 
 let cachedSource: Texture | null = null;
@@ -77,7 +75,6 @@ export function getAgentSpriteSet(spritesheet: Texture): AgentSpriteSet {
     enemyGoldB: sheet.addFrame(CELLS.enemyGoldB),
     enemySilverA: sheet.addFrame(CELLS.enemySilverA),
     enemySilverB: sheet.addFrame(CELLS.enemySilverB),
-    item: sheet.addFrame(CELLS.item),
   };
 
   cachedSource = spritesheet;
@@ -89,7 +86,6 @@ export function getAgentSpriteSet(spritesheet: Texture): AgentSpriteSet {
     preySlow: clip('prey-blue', [index.preyBlueA, index.preyBlueB]),
     enemyFast: clip('enemy-gold', [index.enemyGoldA, index.enemyGoldB]),
     enemySlow: clip('enemy-silver', [index.enemySilverA, index.enemySilverB]),
-    item: sheet.getTexture(index.item),
   };
   return cachedSet;
 }

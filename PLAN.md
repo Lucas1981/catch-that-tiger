@@ -2,7 +2,7 @@
 
 > **For agents:** Consult this file for project context, architecture, and module specifications.
 
-A cat-and-mouse chase game where the player (a cat) catches prey (mice), avoids enemies (humans), and collects cat treats. Built with TypeScript and PixiJS for the browser.
+A cat-and-mouse chase game where the player (a cat) catches prey (mice) and avoids enemies (humans). Built with TypeScript and PixiJS for the browser.
 
 ---
 
@@ -179,7 +179,7 @@ type Agent = {
 };
 ```
 
-- Factory returns agents with different composed behaviors (player moves by input, prey wanders, enemy chases, treat is static)
+- Factory returns agents with different composed behaviors (player moves by input, prey wanders, enemy chases)
 
 ### Grid
 
@@ -197,7 +197,7 @@ type Agent = {
 
 - AABB: `{ x, y, width, height }`
 - `collidesWith(a: Bounds, b: Bounds): boolean`
-- Handlers: player vs treat → collect; player vs prey → catch; player vs enemy → lose; agent vs wall → block
+- Handlers: player vs prey → catch; player vs enemy → lose; agent vs wall → block
 
 ### Main loop
 

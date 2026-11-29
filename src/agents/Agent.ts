@@ -1,8 +1,8 @@
-import type { Sprite } from 'pixi.js';
-import type { AnimationDefinition } from '../animation/AnimationDefinition';
-import type { Animator } from '../animation/Animator';
-import { AgentType, AgentState, type AgentBehaviour } from './types';
-import type { Hitbox } from '../collision/types';
+import type { Sprite } from "pixi.js";
+import type { AnimationDefinition } from "../animation/AnimationDefinition";
+import type { Animator } from "../animation/Animator";
+import { AgentType, AgentState, type AgentBehaviour } from "./types";
+import type { Hitbox } from "../collision/types";
 
 /** Clips selected from movement. Without `idle`, `moving` plays the whole time. */
 export interface AgentLocomotion {

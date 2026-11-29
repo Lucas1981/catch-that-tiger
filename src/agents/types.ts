@@ -5,7 +5,6 @@ export enum AgentType {
   PLAYER = 'player',
   ENEMY = 'enemy',
   PREY = 'prey',
-  ITEM = 'item',
 }
 
 /** Agent life state. */
