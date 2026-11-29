@@ -8,6 +8,7 @@ import type { GameStateSetter } from "../GameState";
 import { resolveAgentAgentCollisions } from "../../collision/AgentCollision";
 import { syncAgentSprite } from "../../animation/syncAgentSprite";
 import { syncDebugHitboxes } from "../../debug/syncDebugHitboxes";
+import { suspendNonPlayerAgentMovements } from "../../debug/suspendNonPlayerAgentMovements";
 
 export interface RunningContext {
   scrollEngine?: ScrollEngine;
@@ -26,6 +27,8 @@ export function handleRunning(
   context?: RunningContext,
 ): void {
   const { scrollEngine, agents = [], updateGameStats } = context ?? {};
+
+  suspendNonPlayerAgentMovements(agents);
 
   for (const agent of agents) {
     agent.update();

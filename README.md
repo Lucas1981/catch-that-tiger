@@ -8,7 +8,15 @@ I made very elaborate art work for this game at first but it was slowing me down
 
 Some things I still want to fix:
 
-- [ ] Hit box of the player. It seems too high right now.
+- [x] Hit box of the player. It seems too high right now.
+- [ ] Have the snacks do something. A temporary speed boost could be good, or temporary immunity. I could also just do without the snacks.
 - [ ] Change the copy in the game that's now still all about mice.
-- [ ] Add sounds. I was thinking of a popping sound when you catch a baddy
+- [ ] Animate the snacks.
+- [ ] Add sounds. I was thinking of a popping sound when you catch a baddy. Not sure about the other ones. I'd have to get one for:
+  - [ ] Title screen
+  - [ ] Game start
+  - [ ] Catching prey
+  - [ ] Getting caught
+  - [ ] Catching snack
 - [ ] Title screen. It can be a simple drawing of the title (which I still haven't decided on) and then all the agents just in a row, to a black screen, since it's all pretty pac-man ish anyway.
+- [ ] Optional: add some music. Probably something mod-based.

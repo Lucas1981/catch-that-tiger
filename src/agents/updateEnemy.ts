@@ -5,6 +5,26 @@ import { resolveAgentGridCollision } from '../collision/CollisionDetector';
 
 const DIRECTION_INTERVAL = 16;
 
+function hitboxCenter(agent: Agent): { x: number; y: number } {
+  const h = agent.hitbox;
+  return {
+    x: agent.x + h.x + h.width / 2,
+    y: agent.y + h.y + h.height / 2,
+  };
+}
+
+/**
+ * Sprite origin that puts this agent's hitbox center on the target center.
+ * Chase aims at centers, so arrival has to land there too. Copying the
+ * player's x/y leaves a gap when the hitbox offsets differ, and the enemy
+ * then steps toward the center and snaps back.
+ */
+function originAligningCenter(agent: Agent, center: number, axis: 'x' | 'y'): number {
+  const h = agent.hitbox;
+  if (axis === 'x') return center - h.x - h.width / 2;
+  return center - h.y - h.height / 2;
+}
+
 function randomDirection(): -1 | 0 | 1 {
   const r = Math.random();
   if (r < 1 / 3) return -1;
@@ -31,14 +51,12 @@ export function createUpdateEnemyBehaviour(
     if (count >= DIRECTION_INTERVAL) {
       timers.set(agent, 0);
       const player = getPlayer();
-      const ax = agent.x + agent.hitbox.x + agent.hitbox.width / 2;
-      const ay = agent.y + agent.hitbox.y + agent.hitbox.height / 2;
+      const agentCenter = hitboxCenter(agent);
 
       if (player?.isAlive()) {
-        const px = player.x + player.hitbox.x + player.hitbox.width / 2;
-        const py = player.y + player.hitbox.y + player.hitbox.height / 2;
-        const dx = px - ax;
-        const dy = py - ay;
+        const playerCenter = hitboxCenter(player);
+        const dx = playerCenter.x - agentCenter.x;
+        const dy = playerCenter.y - agentCenter.y;
         agent.directionX = dx > 0 ? 1 : dx < 0 ? -1 : 0;
         agent.directionY = dy > 0 ? 1 : dy < 0 ? -1 : 0;
       } else {
@@ -53,20 +71,18 @@ export function createUpdateEnemyBehaviour(
     const stepY = agent.directionY * s;
 
     if (player?.isAlive()) {
-      const ax = agent.x + agent.hitbox.x + agent.hitbox.width / 2;
-      const ay = agent.y + agent.hitbox.y + agent.hitbox.height / 2;
-      const px = player.x + player.hitbox.x + player.hitbox.width / 2;
-      const py = player.y + player.hitbox.y + player.hitbox.height / 2;
+      const agentCenter = hitboxCenter(agent);
+      const playerCenter = hitboxCenter(player);
 
       const overshootX =
-        (agent.directionX > 0 && ax < px && ax + stepX >= px) ||
-        (agent.directionX < 0 && ax > px && ax + stepX <= px);
+        (agent.directionX > 0 && agentCenter.x < playerCenter.x && agentCenter.x + stepX >= playerCenter.x) ||
+        (agent.directionX < 0 && agentCenter.x > playerCenter.x && agentCenter.x + stepX <= playerCenter.x);
       const overshootY =
-        (agent.directionY > 0 && ay < py && ay + stepY >= py) ||
-        (agent.directionY < 0 && ay > py && ay + stepY <= py);
+        (agent.directionY > 0 && agentCenter.y < playerCenter.y && agentCenter.y + stepY >= playerCenter.y) ||
+        (agent.directionY < 0 && agentCenter.y > playerCenter.y && agentCenter.y + stepY <= playerCenter.y);
 
       if (overshootX) {
-        agent.x = player.x;
+        agent.x = originAligningCenter(agent, playerCenter.x, 'x');
       } else {
         agent.x += stepX;
       }
@@ -74,7 +90,7 @@ export function createUpdateEnemyBehaviour(
       if (overshootX) agent.directionX = 0;
 
       if (overshootY) {
-        agent.y = player.y;
+        agent.y = originAligningCenter(agent, playerCenter.y, 'y');
       } else {
         agent.y += stepY;
       }

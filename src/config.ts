@@ -18,4 +18,6 @@ export const CONFIG = {
   animationFramesPerStep: 8,
   /** Draw each living agent's hitbox as a red rectangle over its sprite. */
   debugShowHitboxes: false,
+  /** Freeze prey, enemies, and items by forcing their speed to 0. */
+  suspendNonPlayerAgentMovements: false,
 } as const;
