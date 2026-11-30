@@ -1,6 +1,6 @@
-import { Container, Text } from 'pixi.js';
-import type { Agent } from '../agents/Agent';
-import { AgentType } from '../agents/types';
+import { Container, Text } from "pixi.js";
+import type { Agent } from "../agents/Agent";
+import { AgentType } from "../agents/types";
 
 const PADDING = 16;
 const FONT_SIZE = 24;
@@ -16,9 +16,9 @@ export interface GameStatsUI {
  */
 export function createGameStatsUI(): GameStatsUI {
   const text = new Text({
-    text: 'Mice to catch: 0',
+    text: "Discs to pop: 0",
     style: {
-      fontFamily: 'Arial',
+      fontFamily: "Arial",
       fontSize: FONT_SIZE,
       fill: 0xffffff,
     },
@@ -31,9 +31,9 @@ export function createGameStatsUI(): GameStatsUI {
 
   function update(agents: Agent[]): void {
     const miceToCatch = agents.filter(
-      (a) => a.type === AgentType.PREY && a.isAlive()
+      (a) => a.type === AgentType.PREY && a.isAlive(),
     ).length;
-    text.text = `Mice to catch: ${miceToCatch}`;
+    text.text = `Discs to pop: ${miceToCatch}`;
   }
 
   return { container, update };

@@ -7,6 +7,7 @@ import type { Texture } from 'pixi.js';
 import { GameState } from '../GameState';
 import type { GameStateSetter } from '../GameState';
 import { initiateNewGame } from '../init';
+import { enqueueSound, SoundId } from '../../sound/SoundQueue';
 
 export interface InitiationContext {
   grid: Grid;
@@ -37,5 +38,6 @@ export function handleInitiation(
   context.agents.length = 0;
   context.agents.push(...agents);
 
+  enqueueSound(SoundId.NewGame);
   setGameState(GameState.RUNNING);
 }

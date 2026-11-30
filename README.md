@@ -1,4 +1,4 @@
-# catch-that-tiger
+# Kitty Pop
 
 I had this idea for a game many years ago, but couldn't really do gradual scrolling or movement yet. So I figured I'd try it again now. It actually worked out quite nicely and it's a good challenge I think. People I let it play have the "just one more try" reaction to it when they die and make euphoric sounds when they win, that's sort of an endorsement to me.
 
@@ -6,14 +6,17 @@ I used the PixiJS library for this and Cursor's LLMs to code it. I somewhat regr
 
 I made very elaborate art work for this game at first but it was slowing me down and holding me back. Then I played some Bomberman on the NES and was reminded oh yeah, things don't have to be so complicated and can be all fantasy. Then at work (Miro at the time) I saw someone had put googly eyes on a frisbee and that was it.
 
+To be honest, I kind of regret vibe-engineering this whole thing now. I should have just taken one of my old engines and beef it - perhaps with LLM guidance - rather than let LLM just do all the work. I feel alienated now from the whole thing, which sucks. I don't even know where the speed of the agents is managed right now tbh. In keeping with 2026/2027 trends, I also am not sure I'd use PixiJS or Howler or any other framework like that and just go for the vanilla APIs that the modern browsers provide. Saves hassle and bloat.
+
 Some things I still want to fix:
 
 - [x] Hit box of the player. It seems too high right now.
-- [ ] Change the copy in the game that's now still all about mice.
+- [x] Change the copy in the game that's now still all about mice.
+- [x] Title screen. It can be a simple drawing of the title (which I still haven't decided on) and then all the agents just in a row, to a black screen, since it's all pretty pac-man ish anyway.
 - [ ] Add sounds. I was thinking of a popping sound when you catch a baddy. Not sure about the other ones. I'd have to get one for:
-  - [ ] Title screen
-  - [ ] Game start
-  - [ ] Catching prey
-  - [ ] Getting caught
-- [ ] Title screen. It can be a simple drawing of the title (which I still haven't decided on) and then all the agents just in a row, to a black screen, since it's all pretty pac-man ish anyway.
+  - [x] Title screen
+  - [x] Game start
+  - [x] Catching prey (pop)
+  - [x] Getting caught (meow)
+  - [x] Winning the game (purr)
 - [ ] Optional: add some music. Probably something mod-based.

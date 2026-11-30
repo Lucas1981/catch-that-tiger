@@ -1,5 +1,18 @@
 import { AgentType } from "../agents/types";
 import type { Agent } from "../agents/Agent";
+import { enqueueSound, SoundId } from "../sound/SoundQueue";
+
+function popPrey(prey: Agent): void {
+  if (!prey.isAlive()) return;
+  prey.kill();
+  enqueueSound(SoundId.Pop);
+}
+
+function catchPlayer(player: Agent): void {
+  if (!player.isAlive()) return;
+  player.kill();
+  enqueueSound(SoundId.Meow);
+}
 
 function hitboxOverlaps(a: Agent, b: Agent): boolean {
   const aLeft = a.x + a.hitbox.x;
@@ -29,13 +42,13 @@ export function resolveAgentAgentCollisions(agents: Agent[]): void {
       if (!hitboxOverlaps(a, b)) continue;
 
       if (a.type === AgentType.PLAYER && b.type === AgentType.PREY) {
-        b.kill();
+        popPrey(b);
       } else if (a.type === AgentType.PREY && b.type === AgentType.PLAYER) {
-        a.kill();
+        popPrey(a);
       } else if (a.type === AgentType.ENEMY && b.type === AgentType.PLAYER) {
-        b.kill();
+        catchPlayer(b);
       } else if (a.type === AgentType.PLAYER && b.type === AgentType.ENEMY) {
-        a.kill();
+        catchPlayer(a);
       }
     }
   }

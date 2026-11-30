@@ -9,6 +9,7 @@ import { resolveAgentAgentCollisions } from "../../collision/AgentCollision";
 import { syncAgentSprite } from "../../animation/syncAgentSprite";
 import { syncDebugHitboxes } from "../../debug/syncDebugHitboxes";
 import { suspendNonPlayerAgentMovements } from "../../debug/suspendNonPlayerAgentMovements";
+import { enqueueSound, SoundId } from "../../sound/SoundQueue";
 
 export interface RunningContext {
   scrollEngine?: ScrollEngine;
@@ -52,6 +53,7 @@ export function handleRunning(
     (a) => a.type === AgentType.PREY && a.isAlive()
   ).length;
   if (alivePreyCount === 0) {
+    enqueueSound(SoundId.Purr);
     setGameState(GameState.WON);
     return;
   }

@@ -2,8 +2,8 @@
  * Game configuration constants.
  */
 export const CONFIG = {
-  /** Background color for the game (hex). */
-  backgroundColor: 0x1a1a2e,
+  /** Canvas clear color. Black, so a frame before the title or between screens stays empty. */
+  backgroundColor: 0x000000,
   /** Tile size in pixels (spritesheet frames are 128x128). */
   tileSize: 128,
   /** Camera movement speed in pixels per frame (for testing scroll). */

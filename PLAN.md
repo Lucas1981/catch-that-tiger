@@ -2,7 +2,7 @@
 
 > **For agents:** Consult this file for project context, architecture, and module specifications.
 
-A cat-and-mouse chase game where the player (a cat) catches prey (mice) and avoids enemies (humans). Built with TypeScript and PixiJS for the browser.
+Kitty Pop, a chase game where the player pops prey and avoids enemies. There are no snack items. Built with TypeScript and PixiJS for the browser. The on-screen copy calls prey "discs."
 
 ---
 
@@ -13,6 +13,7 @@ flowchart TB
     subgraph core [Core Loop]
         MainLoop --> GameState
         GameState -->|TITLE| HandleTitle
+        GameState -->|INITIATION| HandleInitiation
         GameState -->|RUNNING| HandleRunning
         GameState -->|LOST| HandleLost
         GameState -->|WON| HandleWon
@@ -80,30 +81,47 @@ catch-that-tiger/
     │   ├── SpritesheetFlyweight.ts
     │   ├── FrameRecord.ts
     │   ├── AnimationDefinition.ts
-    │   └── Animator.ts
-    ├── sound/
-    │   └── SoundManager.ts
+    │   ├── Animator.ts
+    │   ├── agentSprites.ts      # Clips for player, prey, and enemies
+    │   └── syncAgentSprite.ts   # Frame, facing, and draw position
     ├── agents/
     │   ├── Agent.ts
-    │   ├── AgentFactory.ts
+    │   ├── AgentFactory.ts      # Player, prey, enemies. No items.
+    │   ├── types.ts
+    │   ├── updatePlayer.ts
+    │   ├── updatePrey.ts
+    │   └── updateEnemy.ts       # Chases hitbox centers
+    ├── assets/
+    │   └── loadAssets.ts        # Spritesheet, title logo, grid map
+    ├── collision/
+    │   ├── CollisionDetector.ts # Agent vs solid tiles
+    │   ├── AgentCollision.ts    # Catch prey, lose to an enemy
     │   └── types.ts
+    ├── debug/
+    │   ├── syncDebugHitboxes.ts
+    │   └── suspendNonPlayerAgentMovements.ts
     ├── grid/
     │   ├── Grid.ts
+    │   ├── GridView.ts
     │   ├── Tile.ts
-    │   └── types.ts
-    ├── collision/
-    │   ├── CollisionDetector.ts
     │   └── types.ts
     ├── scroll/
     │   └── ScrollEngine.ts
+    ├── sound/
+    │   └── SoundQueue.ts        # Enqueue during the tick, dequeue at the end
+    ├── ui/
+    │   └── GameStatsUI.ts       # "Discs to pop"
     └── game/
         ├── GameLoop.ts
         ├── GameState.ts
+        ├── init.ts                # New field: player, prey, enemies
         └── handlers/
             ├── handleTitle.ts
+            ├── handleInitiation.ts
             ├── handleRunning.ts
             ├── handleLost.ts
-            └── handleWon.ts
+            ├── handleWon.ts
+            └── waitForFreshKeyPress.ts
 ```
 
 ---
@@ -122,19 +140,19 @@ The order is chosen so each step has its dependencies satisfied and can be teste
 
 1. **Grid system** - Tile data structure, grid dimensions, tile indexing (x, y → index)
 2. **Scrolling engine** - Camera/viewport, world-to-screen transform, render only visible tiles
-3. **Collision** - AABB for agent vs tile, agent vs agent; collision response (block, collect, catch)
+3. **Collision** - AABB for agent vs tile, agent vs agent; collision response (block, catch prey, lose to an enemy)
 
 ### Phase 3: Agents
 
 1. **Animation engine** - `FrameRecord` (x, y, w, h), `SpritesheetFlyweight` (Texture from sheet, frame lookup), `AnimationDefinition` (sequence of frame indices), `Animator` (current frame, tick, play)
-2. **Agents** - Composed `Agent` with `getIsPlayer`, `getIsPrey`, `getIsEnemy`, `update`, `draw`; `AgentFactory` for Player, Prey, Enemy, Treat
+2. **Agents** - Composed `Agent` with a type, hitbox, and behaviour functions; `AgentFactory` for player, prey, and enemies. No treat or snack agents.
 3. **Input** - `InputManager` for WASD/arrows, key down/up, directional vector; wire to player agent
 
 ### Phase 4: Polish
 
-1. **Sound** - `SoundManager` (Howler or Web Audio API), load and play effects (catch, collect, lose, win)
-2. **Handlers** - Implement `handleTitle` (press to start), `handleRunning` (update/draw all), `handleLost`/`handleWon` (feedback, restart)
-3. **Content and tuning** - Placeholder sprites, level layout, scoring, win/lose conditions
+1. **Sound** - `SoundQueue` enqueues effect requests during the tick. The game loop dequeues and plays them at the end of every cycle. Howler plays the audio. No collect sound: snacks were removed.
+2. **Handlers** - `handleTitle` shows the logo and cast and waits for Enter. `handleInitiation` rebuilds the field. `handleRunning` updates and draws. `handleLost` and `handleWon` wait for Enter before returning to the title.
+3. **Content and tuning** - Sprites, level layout, "Discs to pop" counter, win when every prey is popped, lose when an enemy catches the player.
 
 ---
 
@@ -160,26 +178,23 @@ The order is chosen so each step has its dependencies satisfied and can be teste
 
 ### Sound
 
-- Load MP3/OGG assets
-- `play(id: string)`, `stop(id: string)`
-- IDs: `catch`, `collect`, `lose`, `win`, `ambient`
+Howler plays the audio. Gameplay does not call it during the simulation. It enqueues a request, and the game loop dequeues the whole batch at the end of the tick:
+
+- `loadSounds()` loads the MP3 effects before the loop starts
+- `enqueueSound(id)` records a request and does not play it
+- `dequeueSounds()` plays every request from this frame, then clears the queue
+- `stopAllSounds()` stops every clip still playing and drops queued requests
+
+IDs: `pop` (prey caught), `meow` (enemy catches the player), `purr` (win), `title-screen` (the title screen appears), `new-game` (a new game starts). No snack or collect sound.
+
+Win and lose call `stopAllSounds()` when Enter returns to the title, and the title sting plays on the following tick. Leaving the title for a new game stops the title sting before the new-game sample.
 
 ### Agents (composition)
 
-```typescript
-type Agent = {
-  x: number;
-  y: number;
-  getIsPlayer(): boolean;
-  getIsPrey(): boolean;
-  getIsEnemy(): boolean;
-  update(input: Direction, world: WorldContext): void;
-  draw(renderer: Renderer): void;
-  getBounds(): Bounds;
-};
-```
-
-- Factory returns agents with different composed behaviors (player moves by input, prey wanders, enemy chases)
+- `AgentType`: `player`, `enemy`, `prey`. There is no item type.
+- An agent has position, speed, direction, a hitbox offset from its sprite, and behaviour functions. `update()` runs those behaviours. `syncAgentSprite` applies the animation and facing.
+- The player walks from input and stands when idle. Prey flee when the player is near and otherwise wander. Enemies chase the player's hitbox center. When an enemy arrives, it lands on the sprite position that lines its own hitbox center up with the player's, so a different hitbox offset does not make it step past the player and snap back.
+- Factory spawns the player, both prey variants, and both enemy variants. It does not spawn snacks.
 
 ### Grid
 
@@ -197,20 +212,35 @@ type Agent = {
 
 - AABB: `{ x, y, width, height }`
 - `collidesWith(a: Bounds, b: Bounds): boolean`
-- Handlers: player vs prey → catch; player vs enemy → lose; agent vs wall → block
+- Handlers: player vs prey → pop the prey; player vs enemy → lose; agent vs wall → block. No item pickup.
 
 ### Main loop
 
 - Target 60 FPS: track `lastFrameTime` with `performance.now()`, wait if elapsed < ~16.67ms before processing next frame
-- States: `TITLE`, `RUNNING`, `LOST`, `WON`
+- States: `TITLE`, `INITIATION`, `RUNNING`, `LOST`, `WON`
 - `gameState` variable, switch in loop
 - Each handler: update logic (one tick per frame), draw, transition conditions
+- After the handler, `dequeueSounds()` plays every sound enqueued during that tick
+- Title, win, and lose advance only on Enter (or numpad Enter), and a key still held from the previous screen does not count
+
+### Title screen
+
+- Black screen. The logo (`public/assets/title-screen.png`) sits toward the top, a bit larger than a small header.
+- The canvas is not inserted until that screen has been drawn, so loading stays on the black page. The level stays off the stage until a round starts, and it is removed again when play returns to the title.
+- Across the middle, one of each character animates in place and faces right: gold enemy, silver enemy, walking player, red prey, blue prey.
+- "Press enter to start" sits under the row. Logo, row, and prompt together cover at least four fifths of the screen height.
+
+### Debug
+
+- `CONFIG.debugShowHitboxes` draws each living agent's hitbox as a red rectangle over its sprite.
+- `CONFIG.suspendNonPlayerAgentMovements` sets prey and enemy speed to 0 so only the player moves. Both default to off.
 
 ---
 
 ## Notes for Agents
 
 - Build one file or function at a time; test each before adding the next
-- Use placeholder assets (colored rectangles) until art is ready
 - Prefer composition over inheritance for `Agent`
+- Do not reintroduce snack items, an item agent type, or a snacks-eaten counter
+- Enemy chase arrival uses hitbox centers, not the player's sprite origin
 - PixiJS handles rendering; our code handles game logic, input, and state

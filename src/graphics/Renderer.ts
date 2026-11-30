@@ -35,9 +35,20 @@ export class Renderer {
       antialias: false,
       autoDensity: true,
       resolution: window.devicePixelRatio || 1,
+      autoStart: false,
     });
 
     this.setupLayers();
+  }
+
+  /** Draw the current stage once. Used before the canvas is shown. */
+  render(): void {
+    this.app.render();
+  }
+
+  /** Begin the render loop. Call after the first frame is ready to show. */
+  start(): void {
+    this.app.start();
   }
 
   /** Viewport width in CSS pixels. */

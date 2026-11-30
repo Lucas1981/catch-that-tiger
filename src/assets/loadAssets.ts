@@ -17,6 +17,13 @@ export async function loadSpritesheet() {
   return texture;
 }
 
+/** Load the title logo. Linear sampling keeps the painted edges smooth when scaled. */
+export async function loadTitleScreen() {
+  const texture = await Assets.load(`${ASSETS_BASE}/title-screen.png`);
+  texture.source.scaleMode = 'linear';
+  return texture;
+}
+
 /** Load the gridmap JSON asset. */
 export async function loadGridMap(): Promise<GridMapData> {
   const res = await fetch(`${ASSETS_BASE}/gridmap.json`);

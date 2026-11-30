@@ -22,6 +22,10 @@
 
 ## Phase 4: Polish
 
-- [ ] **4.1** Sound — SoundManager, load and play effects
-- [ ] **4.2** Handlers — handleTitle, handleRunning, handleLost, handleWon
-- [ ] **4.3** Content and tuning — Placeholder sprites, level layout, scoring, win/lose conditions
+- [x] **4.1** Sound — SoundQueue enqueues pop, meow, and purr; the game loop dequeues them at the end of each tick (2026-11-30)
+- [x] **4.6** Title and new-game stings — title screen plays `title-screen`, a new game plays `new-game`, and Enter from win or lose stops anything still playing before the title sting (2026-11-30)
+- [x] **4.7** Startup — page stays black until the title is drawn; the level is attached only once a round starts (2026-11-30)
+- [x] **4.2** Handlers — Title logo and animating cast, initiation reset, running play, lost and won. Enter advances the title, win, and lose screens (2026-11-30)
+- [x] **4.3** Content and tuning — Sprites, level, "Discs to pop" counter, win when all prey are popped, lose when caught. Snack items removed (2026-11-30)
+- [x] **4.4** Enemy chase — Arrival lines up hitbox centers, so the player's lower hitbox does not make enemies bob (2026-11-29)
+- [x] **4.5** Debug — `debugShowHitboxes` and `suspendNonPlayerAgentMovements` in CONFIG (2026-11-29)

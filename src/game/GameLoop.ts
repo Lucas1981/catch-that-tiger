@@ -12,6 +12,7 @@ import { handleLost } from "./handlers/handleLost";
 import { handleWon } from "./handlers/handleWon";
 import { handleInitiation } from "./handlers/handleInitiation";
 import type { InitiationContext } from "./handlers/handleInitiation";
+import { dequeueSounds } from "../sound/SoundQueue";
 
 /** Target frame interval in ms (~16.67ms for 60 FPS). */
 const TARGET_FRAME_MS = 1000 / 60;
@@ -23,7 +24,12 @@ export interface GameLoopOptions {
   inputManager?: InputManager;
   agents?: Agent[];
   updateGameStats?: (agents: Agent[]) => void;
+  /** Score readout. Hidden with the level until a round is on screen. */
+  gameStats?: Container;
+  /** Where the level is attached once a round starts. It stays off this layer on the title. */
+  worldLayer?: Container;
   overlay?: Container;
+  titleScreenTexture?: Texture;
   /** Required when using INITIATION state. */
   initiationParams?: {
     grid: Grid;
@@ -43,7 +49,10 @@ export function runGameLoop(options: GameLoopOptions): void {
     inputManager,
     agents: agentsInput = [],
     updateGameStats,
+    gameStats,
+    worldLayer,
     overlay,
+    titleScreenTexture,
     initiationParams,
   } = options;
 
@@ -52,9 +61,31 @@ export function runGameLoop(options: GameLoopOptions): void {
   let gameState = initialState;
   let lastFrameTime = performance.now();
 
+  const showLevel = (state: GameState): void => {
+    const playing =
+      state === GameState.RUNNING ||
+      state === GameState.LOST ||
+      state === GameState.WON;
+    if (scrollEngine) {
+      if (playing && worldLayer) {
+        scrollEngine.world.visible = true;
+        if (scrollEngine.world.parent !== worldLayer) {
+          worldLayer.addChild(scrollEngine.world);
+        }
+      } else {
+        scrollEngine.world.visible = false;
+        scrollEngine.world.removeFromParent();
+      }
+    }
+    if (gameStats) gameStats.visible = playing;
+  };
+
   const setGameState = (state: GameState): void => {
     gameState = state;
+    showLevel(state);
   };
+
+  showLevel(gameState);
 
   const initiationContext: InitiationContext | undefined =
     scrollEngine &&
@@ -72,8 +103,14 @@ export function runGameLoop(options: GameLoopOptions): void {
   const tick = (): void => {
     switch (gameState) {
       case GameState.TITLE:
-        if (overlay) {
-          handleTitle(renderer, setGameState, overlay);
+        if (overlay && titleScreenTexture && initiationParams) {
+          handleTitle(
+            renderer,
+            setGameState,
+            overlay,
+            initiationParams.spritesheetTexture,
+            titleScreenTexture,
+          );
         }
         break;
       case GameState.INITIATION:
@@ -102,6 +139,8 @@ export function runGameLoop(options: GameLoopOptions): void {
       default:
         break;
     }
+
+    dequeueSounds();
   };
 
   const loop = (now: number): void => {
@@ -114,5 +153,8 @@ export function runGameLoop(options: GameLoopOptions): void {
     tick();
   };
 
+  // Build the title before yielding, so the first paint after loading is the title.
+  tick();
+  lastFrameTime = performance.now();
   requestAnimationFrame(loop);
 }
