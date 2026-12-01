@@ -10,8 +10,6 @@ I used the PixiJS library for this and Cursor's LLMs to code it. I somewhat regr
 
 I made very elaborate art work for this game at first but it was slowing me down and holding me back. Then I played some Bomberman on the NES and was reminded oh yeah, things don't have to be so complicated and can be all fantasy. Then at work (Miro at the time) I saw someone had put googly eyes on a frisbee and that was it.
 
-To be honest, I kind of regret vibe-engineering this whole thing now. I should have just taken one of my old engines and beef it - perhaps with LLM guidance - rather than let LLM just do all the work. I feel alienated now from the whole thing, which sucks. I don't even know where the speed of the agents is managed right now tbh. In keeping with 2026/2027 trends, I also am not sure I'd use PixiJS or Howler or any other framework like that and just go for the vanilla APIs that the modern browsers provide. Saves hassle and bloat.
-
 Also a note on art direction. I wanted to use textured cutout for the grid and the baddies, but I'd not do it again now I think. The granularity of the texture just doesn't translate very well on the screen and it just becomes noisy. It reminded me of the game Top Banana where the background is so noisy you can't really tell what is background and what is foreground. One lesson learned from this: keep the level components very clean so the player knows what to focus on. It worked pretty well for the player and prey characters though. Probably art direction is a good idea to give more love anyway, right now I just have some idea and smash stuff together from different media - cut-out, hand-drawn, stop-motion - and go with whatever comes out.
 
 Some things I still want to fix:
