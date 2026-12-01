@@ -1,5 +1,7 @@
 # Kitty Pop
 
+![Uploading Screenshot 2026-11-30 at 16.55.24.png…]()
+
 Deployed here: https://zzp-online-marketing.nl/kitty-pop/
 
 I had this idea for a game many years ago, but couldn't really do gradual scrolling or movement yet. So I figured I'd try it again now. It actually worked out quite nicely and it's a good challenge I think. People I let it play have the "just one more try" reaction to it when they die and make euphoric sounds when they win, that's sort of an endorsement to me. The whole feel of the game is quite Pac-Man-ish in a way.
