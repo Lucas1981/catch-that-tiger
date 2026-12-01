@@ -1,6 +1,6 @@
 # Kitty Pop
 
-![Uploading Screenshot 2026-11-30 at 16.55.24.png…]()
+<img width="1470" height="731" alt="Screenshot 2026-11-30 at 16 55 24" src="https://github.com/user-attachments/assets/8f7fd5d5-d0cd-4c05-8380-2c3c1658df26" />
 
 Deployed here: https://zzp-online-marketing.nl/kitty-pop/
 
